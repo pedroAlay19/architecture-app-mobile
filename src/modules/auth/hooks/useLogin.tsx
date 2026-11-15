@@ -5,10 +5,10 @@ import { LoginResponse } from '../interfaces/login.response';
 import { useSessionStore } from '../store/sesion.store';
 
 export const useLogin = () => {
-  const setToken = useSessionStore((s) => s.setToken);
+  const setSession = useSessionStore((s) => s.setSession);
 
   return useMutation<LoginResponse, ApiError, LoginPayload>({
     mutationFn: loginAction,
-    onSuccess: (data) => setToken(data.token),
+    onSuccess: (data) => setSession({ token: data.token, userId: data.user.id }),
   });
 };
