@@ -14,4 +14,13 @@ export const createProjectSchema = z.object({
     .regex(/^\d+(\.\d{1,2})?$/, 'Invalid amount (max. 2 decimal places)'),
 });
 
+export const emptyProjectForm: CreateProjectForm = {
+  name: '',
+  location: '',
+  client: '',
+  startDate: '',
+  durationDays: '',
+  totalBudget: '',
+};
+
 export type CreateProjectForm = z.infer<typeof createProjectSchema>;

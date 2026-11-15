@@ -5,6 +5,7 @@ export class ApiError extends Error {
   constructor(
     message: string,
     public status?: number,
+    public isNetworkError = false,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -22,6 +23,8 @@ export const toApiError = (error: unknown): ApiError => {
         error.code === 'ECONNABORTED'
           ? 'La solicitud tardó demasiado. Intenta de nuevo.'
           : 'No se pudo conectar con el servidor.',
+          undefined,
+          true
       );
     }
 
