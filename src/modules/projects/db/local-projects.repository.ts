@@ -3,7 +3,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { LocalProject, LocalProjectRow } from '../interfaces/local-project.interface';
 import { Project, ProjectStatus } from '../interfaces/project.interface';
 import { CreateProjectForm } from '../schemas/create-project.schema';
-import { rowToLocalProject, toCents } from '../utils/local-project.mapper';
+import { formToRowValues, projectToRowValues, rowToLocalProject } from '../utils/local-project.mapper';
 
 /**
  * Única capa que conoce SQL. Todas las consultas filtran por owner_id para que
@@ -71,6 +71,7 @@ export async function createLocalProject(
 ): Promise<string> {
   const id = Crypto.randomUUID();
   const now = new Date().toISOString();
+  const values = formToRowValues(form);
 
   await db.runAsync(
     `INSERT INTO projects
@@ -79,12 +80,12 @@ export async function createLocalProject(
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'in_progress', 'pending', ?, ?)`,
     id,
     ownerId,
-    form.name,
-    form.location,
-    form.client,
-    form.startDate,
-    Number(form.durationDays),
-    toCents(Number(form.totalBudget)),
+    values.name,
+    values.location,
+    values.client,
+    values.start_date,
+    values.duration_days,
+    values.total_budget_cents,
     now,
     now,
   );
@@ -103,18 +104,20 @@ export async function updateUnsyncedProject(
   id: string,
   form: CreateProjectForm,
 ): Promise<void> {
+  const values = formToRowValues(form);
+
   const result = await db.runAsync(
     `UPDATE projects
         SET name = ?, location = ?, client = ?, start_date = ?, duration_days = ?,
             total_budget_cents = ?, sync_status = 'pending', sync_error = NULL,
             updated_at = ?
       WHERE owner_id = ? AND id = ? AND sync_status <> 'synced'`,
-    form.name,
-    form.location,
-    form.client,
-    form.startDate,
-    Number(form.durationDays),
-    toCents(Number(form.totalBudget)),
+    values.name,
+    values.location,
+    values.client,
+    values.start_date,
+    values.duration_days,
+    values.total_budget_cents,
     new Date().toISOString(),
     ownerId,
     id,
@@ -191,7 +194,8 @@ export async function replaceSyncedProjects(
   const remoteIds = new Set(remoteProjects.map((p) => p.id));
 
   await db.withTransactionAsync(async () => {
-    for (const p of remoteProjects) {
+    for (const project of remoteProjects) {
+      const values = projectToRowValues(project);
       await db.runAsync(
         `INSERT INTO projects
            (id, owner_id, name, location, client, start_date, duration_days,
@@ -210,17 +214,17 @@ export async function replaceSyncedProjects(
            created_at = excluded.created_at,
            updated_at = excluded.updated_at
          WHERE projects.sync_status = 'synced'`,
-        p.id,
+        values.id,
         ownerId,
-        p.name,
-        p.location,
-        p.client,
-        p.startDate,
-        p.durationDays,
-        p.estimatedEndDate,
-        toCents(p.totalBudget),
-        p.status,
-        p.createdAt,
+        values.name,
+        values.location,
+        values.client,
+        values.start_date,
+        values.duration_days,
+        values.estimated_end_date,
+        values.total_budget_cents,
+        values.status,
+        values.created_at,
         now,
       );
     }
