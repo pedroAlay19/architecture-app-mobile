@@ -1,10 +1,16 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { createLocalProjects } from './001-create-local-projects';
+import { projectsLocalReplica } from './002-projects-local-replica';
 
 type Migration = (db: SQLiteDatabase) => Promise<void>;
 
+/**
+ * Historial del esquema. La posición en el arreglo ES la versión.
+ * Nunca editar ni reordenar una migración publicada: agregar una nueva al final.
+ */
 const migrations: Migration[] = [
   createLocalProjects, // v1
+  projectsLocalReplica, // v2
 ];
 
 export async function migrateDbIfNeeded(db: SQLiteDatabase): Promise<void> {
