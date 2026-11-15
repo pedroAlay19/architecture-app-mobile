@@ -11,7 +11,6 @@ interface Session {
 
 interface SessionState {
   token: string | null;
-  /** Dueño de los datos locales: cada usuario solo ve sus proyectos en SQLite. */
   userId: string | null;
   isHydrated: boolean;
   setSession: (session: Session) => Promise<void>;
@@ -43,13 +42,13 @@ export const useSessionStore = create<SessionState>((set) => ({
       SecureStore.getItemAsync(USER_ID_KEY),
     ]);
 
-    // Sesiones guardadas antes de existir userId: se pide login de nuevo.
-    if (token && !userId) {
-      await SecureStore.deleteItemAsync(TOKEN_KEY);
-      set({ token: null, userId: null, isHydrated: true });
-      return;
-    }
+    // Una sesión es válida solo si están las dos partes; si falta una, no hay sesión.
+    const hasSession = token !== null && userId !== null;
 
-    set({ token, userId, isHydrated: true });
+    set({
+      token: hasSession ? token : null,
+      userId: hasSession ? userId : null,
+      isHydrated: true,
+    });
   },
 }));
