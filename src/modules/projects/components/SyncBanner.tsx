@@ -1,12 +1,9 @@
 import { useNetworkState } from 'expo-network';
 import { ActivityIndicator, Text, View } from 'react-native';
-import { useUnsyncedProjectsCount } from '../hooks/useLocalProjects';
+import { useUnsyncedProjectsCount } from '../hooks/queries/useUnsyncedProjectsCount';
 import { useProjectsSync } from '../sync/useProjectsSync';
 
-/**
- * Indicador de estado de la sincronización (solo informa, no tiene acciones):
- * la sync es automática. Muestra el contador de pendientes de la guía.
- */
+
 export function SyncBanner() {
   const { isConnected } = useNetworkState();
   const { data: unsyncedCount = 0 } = useUnsyncedProjectsCount();

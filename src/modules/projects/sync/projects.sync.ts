@@ -10,20 +10,9 @@ import {
 } from '../db/local-projects.repository';
 import { localProjectToCreatePayload } from '../utils/local-project.mapper';
 
-/**
- * Motor de sincronización de proyectos. No sabe nada de React: recibe la base
- * y el usuario, y deja SQLite igual al servidor.
- *
- *   1. push: sube la cola de 'pending' (con su uuid → idempotente).
- *   2. pull: baja la lista del servidor y actualiza la réplica local.
- *
- * Si se pide una sincronización mientras otra corre, no se lanza en paralelo:
- * se marca `rerunRequested` y al terminar se hace una vuelta más, para no
- * perder lo que se escribió durante la primera.
- */
 
+// Motor de sincronización de proyectos
 export interface SyncResult {
-  /** Cuántos proyectos pendientes se subieron al servidor en esta sincronización. */
   pushed: number;
 }
 
@@ -53,7 +42,7 @@ export function syncProjects(db: SQLiteDatabase, ownerId: string): Promise<SyncR
   return currentSync;
 }
 
-/** Devuelve cuántos se subieron con éxito. */
+// Devuelve cuántos se subieron con éxito
 async function pushPendingProjects(db: SQLiteDatabase, ownerId: string): Promise<number> {
   const pending = await getPendingProjects(db, ownerId);
   let pushed = 0;
@@ -82,6 +71,6 @@ async function pullProjects(db: SQLiteDatabase, ownerId: string): Promise<void> 
   await replaceSyncedProjects(db, ownerId, remoteProjects);
 }
 
-/** Sin red, sesión vencida o error del servidor → vale la pena reintentar más tarde. */
+// Sin red, sesión vencida o error del servidor 
 const isRetryable = (error: ApiError): boolean =>
   error.isNetworkError || error.status === undefined || error.status === 401 || error.status >= 500;

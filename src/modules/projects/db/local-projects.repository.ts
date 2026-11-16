@@ -5,14 +5,7 @@ import { Project, ProjectStatus } from '../interfaces/project.interface';
 import { CreateProjectForm } from '../schemas/create-project.schema';
 import { formToRowValues, projectToRowValues, rowToLocalProject } from '../utils/local-project.mapper';
 
-/**
- * Única capa que conoce SQL. Todas las consultas filtran por owner_id para que
- * cada usuario del dispositivo vea solo sus datos, y usan parámetros `?`
- * (nunca concatenar texto del usuario en el SQL).
- */
-
-// ─── Lecturas ────────────────────────────────────────────────────────────────
-
+// Lecturas
 export async function getLocalProjects(
   db: SQLiteDatabase,
   ownerId: string,
@@ -41,7 +34,7 @@ export async function getLocalProjectById(
   return row ? rowToLocalProject(row) : null;
 }
 
-/** Contador de la guía: todo lo que aún no está igual que en el servidor. */
+// Todo lo que aún no está igual que en el servidor
 export async function countUnsyncedProjects(db: SQLiteDatabase, ownerId: string): Promise<number> {
   const row = await db.getFirstAsync<{ count: number }>(
     `SELECT COUNT(*) AS count FROM projects
@@ -62,8 +55,7 @@ export async function getPendingProjects(db: SQLiteDatabase, ownerId: string): P
   return rows.map(rowToLocalProject);
 }
 
-// ─── Escrituras del usuario (siempre locales, nunca esperan a la red) ────────
-
+// Escrituras
 export async function createLocalProject(
   db: SQLiteDatabase,
   ownerId: string,
@@ -93,11 +85,7 @@ export async function createLocalProject(
   return id;
 }
 
-/**
- * Solo se editan proyectos que el servidor aún no tiene (pending/error):
- * el backend no tiene PATCH /projects, así que un proyecto sincronizado le
- * pertenece al servidor. El WHERE lo garantiza a nivel de base de datos.
- */
+
 export async function updateUnsyncedProject(
   db: SQLiteDatabase,
   ownerId: string,
@@ -128,7 +116,6 @@ export async function updateUnsyncedProject(
   }
 }
 
-/** Mismo criterio que editar: solo lo que nunca llegó al servidor. */
 export async function deleteUnsyncedProject(
   db: SQLiteDatabase,
   ownerId: string,
@@ -146,12 +133,6 @@ export async function deleteUnsyncedProject(
   }
 }
 
-// ─── Escrituras del motor de sincronización ──────────────────────────────────
-
-/**
- * Marca como sincronizado SOLO si no se editó mientras viajaba la petición
- * (updated_at igual al que se envió). Si cambió, queda 'pending' y se reenvía.
- */
 export async function markProjectSynced(
   db: SQLiteDatabase,
   id: string,
@@ -178,13 +159,7 @@ export async function markProjectSyncError(
   );
 }
 
-/**
- * Pull: deja la réplica local igual al servidor para los proyectos 'synced'.
- * - Inserta o actualiza lo que viene del servidor.
- * - No pisa filas locales pendientes (el cambio local aún no se subió).
- * - Borra los 'synced' que ya no existen en el servidor.
- * Todo en una transacción: o se aplica completo o nada.
- */
+
 export async function replaceSyncedProjects(
   db: SQLiteDatabase,
   ownerId: string,

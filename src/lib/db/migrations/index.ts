@@ -4,10 +4,7 @@ import { projectsLocalReplica } from './002-projects-local-replica';
 
 type Migration = (db: SQLiteDatabase) => Promise<void>;
 
-/**
- * Historial del esquema. La posición en el arreglo ES la versión.
- * Nunca editar ni reordenar una migración publicada: agregar una nueva al final.
- */
+// Historial del esquema
 const migrations: Migration[] = [
   createLocalProjects, // v1
   projectsLocalReplica, // v2

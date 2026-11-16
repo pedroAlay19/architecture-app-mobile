@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { useForm } from 'react-hook-form';
 import { ActivityIndicator, Button, ScrollView, Text } from 'react-native';
 import { ProjectFormFields } from '../../components/ProjectFormFields';
-import { useCreateProject } from '../../hooks/useCreateProject';
+import { useCreateProject } from '../../hooks/mutations/useCreateProject';
 import {
   CreateProjectForm,
   createProjectSchema,

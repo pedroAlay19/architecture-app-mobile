@@ -1,1 +1,1 @@
-export { LoadBudgetScreen as default } from "@/modules/projects/screens/load-budget/LoadBudgetScreen";
+export { LoadBudgetScreen as default } from "@/modules/budget/screens/load-budget/LoadBudgetScreen";

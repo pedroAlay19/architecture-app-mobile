@@ -5,7 +5,7 @@ import { ActivityIndicator, Button, FlatList, Text, View } from 'react-native';
 import { ProjectListItem } from '../../components/ProjectListItem';
 import { StatusTabs } from '../../components/StatusTab';
 import { SyncBanner } from '../../components/SyncBanner';
-import { useLocalProjects } from '../../hooks/useLocalProjects';
+import { useLocalProjects } from '../../hooks/queries/useLocalProjects';
 import { LocalProject } from '../../interfaces/local-project.interface';
 import { ProjectStatus } from '../../interfaces/project.interface';
 import { useProjectsSync } from '../../sync/useProjectsSync';

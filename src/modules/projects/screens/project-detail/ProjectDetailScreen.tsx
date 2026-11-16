@@ -1,9 +1,9 @@
 import { formatMoney } from '@/lib/format';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ActivityIndicator, Alert, Button, ScrollView, Text, View } from 'react-native';
-import { BudgetCategoryCard } from '../../components/BudgetCategoryCard';
-import { useDeleteBudget } from '../../hooks/useDeleteBudget';
-import { useProjectDetail } from '../../hooks/useProjectDetail';
+import { BudgetCategoryCard } from '@/modules/budget/components/BudgetCategoryCard';
+import { useDeleteBudget } from '@/modules/budget/hooks/mutations/useDeleteBudget';
+import { useProjectDetail } from '../../hooks/queries/useProjectDetail';
 
 export function ProjectDetailScreen() {
   const router = useRouter();
