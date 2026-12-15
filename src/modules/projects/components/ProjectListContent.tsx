@@ -14,11 +14,13 @@ interface ProjectListContentProps {
   isRefreshing: boolean;
   onRefresh: () => void;
   onOpenProject: (id: string) => void;
+  onRestoreProject: (id: string) => void;
 }
 
 const emptyMessages: Record<ProjectStatus, string> = {
   in_progress: 'No tienes obras en progreso.',
   completed: 'Aún no hay obras finalizadas.',
+  archived: 'No tienes obras archivadas.',
 };
 
 export function ProjectListContent({
@@ -28,6 +30,7 @@ export function ProjectListContent({
   isRefreshing,
   onRefresh,
   onOpenProject,
+  onRestoreProject,
 }: ProjectListContentProps) {
   const styles = useThemedStyles(createStyles);
   return (
@@ -39,15 +42,22 @@ export function ProjectListContent({
       ListEmptyComponent={<Text style={styles.empty}>{emptyMessages[status]}</Text>}
       refreshing={isRefreshing}
       onRefresh={onRefresh}
-      renderItem={({ item }) => <ProjectCard item={item} overview={overviews?.[item.id]} onPress={onOpenProject} />}
+      renderItem={({ item }) => (
+        <ProjectCard
+          item={item}
+          overview={overviews?.[item.id]}
+          onPress={onOpenProject}
+          onRestore={onRestoreProject}
+        />
+      )}
     />
   );
 }
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-    list: { paddingBottom: spacing.lg },
-    separator: { height: spacing.sm },
+    list: { paddingBottom: spacing.xl },
+    separator: { height: spacing.md },
     empty: { color: colors.muted, textAlign: 'center', marginTop: spacing.xxl, fontSize: fontSize.body },
   });
 }

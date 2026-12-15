@@ -8,15 +8,16 @@ import type { ProjectOverview } from '@/modules/projects/interfaces/project-over
 
 interface ProjectOverviewDetailsProps {
   overview: ProjectOverview;
+  progressTone: 'active' | 'complete';
 }
 
-export function ProjectOverviewDetails({ overview }: ProjectOverviewDetailsProps) {
+export function ProjectOverviewDetails({ overview, progressTone }: ProjectOverviewDetailsProps) {
   const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.container}>
       <View style={styles.row}>
         <View style={styles.bar}>
-          <ProgressBar percent={overview.progressPercent} />
+          <ProgressBar percent={overview.progressPercent} tone={progressTone} />
         </View>
         <Text style={styles.percent}>{formatPercent(overview.progressPercent)}</Text>
       </View>
@@ -35,7 +36,7 @@ function createStyles(colors: ThemeColors) {
     container: { gap: spacing.xs, marginTop: spacing.sm },
     row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
     bar: { flex: 1 },
-    percent: { fontWeight: '600', fontSize: fontSize.label },
+    percent: { color: colors.text, fontWeight: '600', fontSize: fontSize.label, fontVariant: ['tabular-nums'] },
     caption: { color: colors.muted, fontSize: fontSize.caption },
   });
 }

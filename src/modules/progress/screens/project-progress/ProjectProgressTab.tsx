@@ -6,8 +6,9 @@ import { useIsOnline } from '@/lib/query/useIsOnline';
 import { fontSize, spacing, useThemedStyles } from '@/lib/theme';
 import type { ThemeColors } from '@/lib/theme';
 import { ProgressEntryCard } from '@/modules/progress/components/ProgressEntryCard';
-import { PendingProgressSection } from '@/modules/progress/components/PendingProgressSection';
+import { ProgressEmptyState } from '@/modules/progress/components/ProgressEmptyState';
 import { ProgressFiltersBar } from '@/modules/progress/components/ProgressFiltersBar';
+import { PendingProgressSection } from '@/modules/progress/components/PendingProgressSection';
 import { useDiscardPendingProgress } from '@/modules/progress/hooks/mutations/useDiscardPendingProgress';
 import { usePendingProgress } from '@/modules/progress/hooks/queries/usePendingProgress';
 import { useProgressFilterOptions } from '@/modules/progress/hooks/queries/useProgressFilterOptions';
@@ -32,7 +33,7 @@ export function ProjectProgressTab({ projectId }: ProjectProgressTabProps) {
   const { data: pendingEntries } = usePendingProgress((entries) => entries.filter((entry) => entry.projectId === projectId));
   const discardPending = useDiscardPendingProgress();
   const isOnline = useIsOnline();
-  const emptyMessage = isOnline ? 'No hay avances con estos filtros.' : OFFLINE_MESSAGES.required;
+  const hasActiveFilters = Object.values(filters).some(Boolean);
 
   return (
     <SectionList
@@ -45,6 +46,11 @@ export function ProjectProgressTab({ projectId }: ProjectProgressTabProps) {
       stickySectionHeadersEnabled={false}
       ListHeaderComponent={
         <View>
+          <View style={styles.header}>
+            <Text style={styles.overline}>CONTROL DE AVANCES</Text>
+            <Text style={styles.heading}>Informes de obra</Text>
+            <Text style={styles.caption}>Revisa reportes, evidencias y observaciones del equipo.</Text>
+          </View>
           <PendingProgressSection entries={pendingEntries ?? []} onDiscard={(id) => discardPending.mutate(id)} />
           {filterOptions && <ProgressFiltersBar filters={filters} options={filterOptions} onChange={setFilters} />}
           {timeline.error && <Text style={styles.caption}>{timeline.error.message}</Text>}
@@ -53,7 +59,9 @@ export function ProjectProgressTab({ projectId }: ProjectProgressTabProps) {
       ListEmptyComponent={
         timeline.isLoading
           ? <ActivityIndicator />
-          : <Text style={styles.caption}>{emptyMessage}</Text>
+          : isOnline
+            ? <ProgressEmptyState hasActiveFilters={hasActiveFilters} onClearFilters={() => setFilters({})} />
+            : <Text style={styles.caption}>{OFFLINE_MESSAGES.required}</Text>
       }
       ListFooterComponent={timeline.isFetchingNextPage ? <ActivityIndicator /> : undefined}
       renderSectionHeader={({ section }) => <Text style={styles.day}>{section.title}</Text>}
@@ -69,8 +77,11 @@ export function ProjectProgressTab({ projectId }: ProjectProgressTabProps) {
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-    list: { padding: spacing.lg, gap: spacing.sm, paddingBottom: spacing.xxxl * 2 },
-    day: { fontSize: fontSize.bodyLg, fontWeight: '600', marginTop: spacing.md, textTransform: 'capitalize' },
-    caption: { color: colors.muted },
+    list: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, gap: spacing.md, paddingBottom: spacing.xxxl * 2 },
+    header: { gap: spacing.xs, paddingBottom: spacing.sm },
+    overline: { color: colors.muted, fontSize: fontSize.caption, fontWeight: '600', letterSpacing: 1 },
+    heading: { fontSize: fontSize.title, fontWeight: '700', color: colors.text },
+    day: { fontSize: fontSize.bodyLg, fontWeight: '700', marginTop: spacing.md, textTransform: 'capitalize', color: colors.text },
+    caption: { color: colors.muted, fontSize: fontSize.caption },
   });
 }
